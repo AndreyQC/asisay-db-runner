@@ -1,0 +1,14 @@
+[package]
+name = "asisay-db-runner"
+description = "CLI-раннер SQL-пайплайнов для PostgreSQL/Greenplum (профиль данных / перерасчёт)"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "asisay-db-runner"
+path = "src/main.rs"
+
+[dependencies]
+asisay-runner-core = { path = "../core" }
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
