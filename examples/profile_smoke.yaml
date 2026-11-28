@@ -1,0 +1,16 @@
+# Смоук-пайплайн: профиль данных по ЛС (без персональных данных).
+# Источники: inline + file; маски {param}; capture → YAML-артефакт.
+name: profile-smoke
+params:
+  person_code: "SMOKE"
+stages:
+  - name: probe
+    description: связь и подстановка параметров
+    scripts:
+      - sql: "SELECT 1 AS one, '{person_code}' AS param_echo"
+        capture: probe
+  - name: process_log
+    description: слепок журнала процессов — только коды/флаги/имена
+    scripts:
+      - path: sql/process_log_smoke.sql
+        capture: process_log

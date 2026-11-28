@@ -1,0 +1,8 @@
+# Демонстрация fail-семантики blocklist: capture содержит колонку `email`
+# (персональные данные) — раннер обязан прервать прогон и НЕ писать артефакт.
+name: blocklist-fail-demo
+stages:
+  - name: bad
+    scripts:
+      - sql: "SELECT employee_id, email FROM \"cis_dmt_zup\".\"lu_zup_person\" LIMIT 1"
+        capture: bad_capture

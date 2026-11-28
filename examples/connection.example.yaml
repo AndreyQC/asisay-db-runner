@@ -1,0 +1,12 @@
+# Шаблон подключения — формат db-pm connections/*.yaml.
+# Пароль ТОЛЬКО crypto__<ENV_VAR>__<fernet-token> (plaintext отклоняется).
+# Ключ Fernet кладётся в переменную окружения, указанную в префиксе.
+host: db.customer.example
+port: 5432
+database: cis_zup_dev
+username: hrdo_user
+password: crypto__ENVOS_CRYPTO_01__gAAAAA_replace_with_real_token
+type: postgres
+options: {}
+connection_type: direct
+ssh_tunnel: null
