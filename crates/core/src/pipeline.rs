@@ -139,6 +139,9 @@ impl PipelineConfig {
         if !s.name.is_empty() {
             return s.name.clone();
         }
+        if let Some(cap) = &s.capture {
+            return cap.clone();
+        }
         if let Some(f) = &s.function {
             return f.clone();
         }

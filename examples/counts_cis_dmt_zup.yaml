@@ -1,0 +1,32 @@
+# Подсчёт строк по 10 таблицам схемы cis_dmt_zup (demo/dev, SELECT-only).
+# Каждая таблица — отдельный скрипт с capture-секцией в артефакте.
+# Запуск:
+#   asisay-db-runner --conn <conn.yaml> \
+#     --pipeline examples/counts_cis_dmt_zup.yaml \
+#     --out counts.profile.yaml --log counts.report.yaml
+name: counts-cis-dmt-zup
+params: {}
+stages:
+  - name: row_counts
+    description: "SELECT COUNT(*) по каждой таблице"
+    scripts:
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_person"'
+        capture: lu_zup_person
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_employee"'
+        capture: lu_zup_employee
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_department"'
+        capture: lu_zup_department
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_position"'
+        capture: lu_zup_position
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_stream"'
+        capture: lu_zup_stream
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_function"'
+        capture: lu_zup_function
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_location"'
+        capture: lu_zup_location
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."lu_zup_costcenters"'
+        capture: lu_zup_costcenters
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."zup_process_log"'
+        capture: zup_process_log
+      - sql: 'SELECT COUNT(*) AS row_count FROM "cis_dmt_zup"."zup_api_sourcedata_load_log"'
+        capture: zup_api_sourcedata_load_log
