@@ -1,0 +1,27 @@
+# ПРОТОКОЛ ЗАПУСКА — оценочное число строк по всем таблицам всех
+# пользовательских схем. Источник — метаданные (pg_stat_all_tables.n_live_tup),
+# таблицы НЕ сканируются: выполняется мгновенно, можно запускать после
+# каждого рана.
+#
+# Точность: n_live_tup обновляется VACUUM/ANALYZE/autovacuum — это ОЦЕНКА.
+# Точный (медленный) вариант по information_schema с COUNT(*) — отдельная
+# фича foreach раннера (в разработке), будет работать долго.
+name: run-protocol-estimated
+capture_limit: 5000
+stages:
+  - name: protocol
+    description: "оценочные счётчики строк всех таблиц (метаданные)"
+    scripts:
+      - sql: |
+          SELECT n.nspname AS schema_name,
+                 c.relname AS table_name,
+                 GREATEST(s.n_live_tup, 0) AS est_row_count
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          LEFT JOIN pg_stat_all_tables s ON s.relid = c.oid
+          WHERE c.relkind = 'r'
+            AND n.nspname NOT IN ('pg_catalog', 'information_schema', 'gp_toolkit')
+            AND n.nspname NOT LIKE 'pg_toast%'
+            AND n.nspname NOT LIKE 'pg_temp%'
+          ORDER BY n.nspname, c.relname
+        capture: run_protocol

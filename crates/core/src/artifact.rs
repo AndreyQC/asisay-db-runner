@@ -13,7 +13,12 @@ pub struct ArtifactBuilder {
 }
 
 impl ArtifactBuilder {
-    pub fn new(runner: &str, connection_alias: &str, params: &Params) -> Self {
+    pub fn new(
+        runner: &str,
+        connection_alias: &str,
+        params: &Params,
+        capture_limit: Option<usize>,
+    ) -> Self {
         let mut meta = Mapping::new();
         meta.insert(
             Value::from("runner"),
@@ -29,6 +34,9 @@ impl ArtifactBuilder {
             pm.insert(Value::from(k.as_str()), Value::from(v.as_str()));
         }
         meta.insert(Value::from("params"), Value::Mapping(pm));
+        if let Some(limit) = capture_limit {
+            meta.insert(Value::from("capture_limit"), Value::from(limit as u64));
+        }
 
         let mut root = Mapping::new();
         root.insert(Value::from("meta"), Value::Mapping(meta));
@@ -95,7 +103,7 @@ mod tests {
     fn artifact_structure() {
         let mut params: Params = BTreeMap::new();
         params.insert("employee_code".to_string(), "123".to_string());
-        let mut a = ArtifactBuilder::new("asisay-db-runner", "cis_zup_dev", &params);
+        let mut a = ArtifactBuilder::new("asisay-db-runner", "cis_zup_dev", &params, Some(100));
         a.add_capture(
             "lu_person",
             vec!["code".to_string(), "note".to_string()],
@@ -107,6 +115,7 @@ mod tests {
         let yaml = a.to_yaml();
         assert!(yaml.contains("meta:"));
         assert!(yaml.contains("connection: cis_zup_dev"));
+        assert!(yaml.contains("capture_limit: 100"));
         assert!(yaml.contains("lu_person:"));
         assert!(yaml.contains("columns:"));
         assert!(yaml.contains("rows:"));

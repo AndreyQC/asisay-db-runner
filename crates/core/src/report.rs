@@ -14,6 +14,8 @@ pub struct ScriptOutcome {
     pub duration_ms: u128,
     pub rows_captured: usize,
     pub rows_affected: u64,
+    /// capture обрезан общей настройкой capture_limit
+    pub rows_truncated: bool,
     pub error: Option<String>,
 }
 
@@ -91,6 +93,10 @@ impl RunReport {
                     Value::from(o.rows_captured as u64),
                 );
                 m.insert(Value::from("rows_affected"), Value::from(o.rows_affected));
+                m.insert(
+                    Value::from("rows_truncated"),
+                    Value::from(o.rows_truncated),
+                );
                 if let Some(e) = &o.error {
                     m.insert(Value::from("error"), Value::from(e.as_str()));
                 }

@@ -18,6 +18,10 @@ pub struct PipelineConfig {
     /// расширение встроенного blocklist'а персональных данных
     #[serde(default)]
     pub sensitive_columns_extra: Vec<String>,
+    /// общая настройка: максимум строк, сохраняемых в одну capture-секцию
+    /// (запрос вернул 10 000, limit 100 → в артефакт попадут первые 100)
+    #[serde(default)]
+    pub capture_limit: Option<usize>,
     pub stages: Vec<Stage>,
 }
 

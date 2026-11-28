@@ -32,7 +32,12 @@ pub fn execute(
 ) -> Result<(RunReport, ArtifactBuilder), RunnerError> {
     let started = chrono::Utc::now();
     let blocklist = Blocklist::new(&pipeline.sensitive_columns_extra);
-    let mut artifact = ArtifactBuilder::new(crate::RUNNER_NAME, &opts.connection_alias, params);
+    let mut artifact = ArtifactBuilder::new(
+        crate::RUNNER_NAME,
+        &opts.connection_alias,
+        params,
+        pipeline.capture_limit,
+    );
     let mut outcomes: Vec<ScriptOutcome> = Vec::new();
 
     let stages: Vec<&Stage> = match &opts.stage_filter {
@@ -56,11 +61,16 @@ pub fn execute(
                         artifact.add_capture(&capture, columns, rows);
                     }
                     eprintln!(
-                        "[{}] {} {} — {} ({} ms)",
+                        "[{}] {} {} — {}{} ({} ms)",
                         stage.name,
                         res.status,
                         label,
                         volume(res.rows_captured, res.rows_affected),
+                        if res.rows_truncated {
+                            format!(" (обрезано capture_limit={})", pipeline.capture_limit.unwrap_or(0))
+                        } else {
+                            String::new()
+                        },
                         duration_ms
                     );
                     outcomes.push(ScriptOutcome {
@@ -71,6 +81,7 @@ pub fn execute(
                         duration_ms,
                         rows_captured: res.rows_captured,
                         rows_affected: res.rows_affected,
+                        rows_truncated: res.rows_truncated,
                         error: None,
                     });
                 }
@@ -88,6 +99,7 @@ pub fn execute(
                         duration_ms,
                         rows_captured: 0,
                         rows_affected: 0,
+                        rows_truncated: false,
                         error: Some(err.to_string()),
                     });
                     if fatal {
@@ -112,6 +124,7 @@ struct ScriptResult {
     status: String,
     rows_captured: usize,
     rows_affected: u64,
+    rows_truncated: bool,
     captured: Option<(String, Vec<String>, Vec<Vec<Option<String>>>)>,
 }
 
@@ -140,6 +153,7 @@ fn run_script(
             status: "validated".to_string(),
             rows_captured: 0,
             rows_affected: 0,
+            rows_truncated: false,
             captured: None,
         });
     }
@@ -173,13 +187,23 @@ fn run_script(
                 }
             }
             client.simple_query("COMMIT")?;
-            let rows_captured = capture.as_ref().map(|_| rows.len()).unwrap_or(0);
-            let captured = capture.map(|c| (c, columns, rows.clone()));
+            // общая настройка capture_limit: обрезать сохраняемые строки
+            let mut saved = rows.clone();
+            let mut truncated = false;
+            if let Some(limit) = pipeline.capture_limit {
+                if saved.len() > limit {
+                    saved.truncate(limit);
+                    truncated = true;
+                }
+            }
+            let rows_captured = capture.as_ref().map(|_| saved.len()).unwrap_or(0);
+            let captured = capture.map(|c| (c, columns, saved));
             Ok(ScriptResult {
                 source: source_kind,
                 status: "ok".to_string(),
                 rows_captured,
                 rows_affected,
+                rows_truncated: truncated,
                 captured,
             })
         }

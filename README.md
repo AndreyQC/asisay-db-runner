@@ -58,6 +58,7 @@ name: profile-employee
 params:                       # дефолты; CLI --param переопределяет
   person_code: ""
 sensitive_columns_extra: []   # расширение встроенного blocklist'а
+capture_limit: 100            # общая настройка: максимум строк в capture-секции
 stages:
   - name: probe
     scripts:
@@ -77,6 +78,12 @@ stages:
 capture), `sql` (инлайн), `path` (файл, относительный — от пайплайна).
 Маски `{param}` подставляются во все типы; неизвестная маска — ошибка запуска
 (дрейф-гарда). `foreach` зарезервирован (не реализован в v1).
+
+`capture_limit` — общая настройка пайплайна: обрезает сохраняемые в capture
+строки (запрос вернул 10 000, limit 100 → в артефакт первые 100; в отчёте —
+`rows_truncated`). Пример протокола запуска на метаданных (оценочные счётчики
+`n_live_tup` всех таблиц всех схем, без сканирования):
+[examples/run_protocol_estimated.yaml](examples/run_protocol_estimated.yaml).
 
 ## Безопасность персональных данных
 
