@@ -15,8 +15,7 @@ stages:
       - path: sql/process_log_smoke.sql
         capture: process_log
   - name: fn_check
-    description: источник function — dry-run валидация (исполнение вне смоука:
-      fun_*_etl контура — DML)
+    description: "источник function — dry-run валидация (исполнение вне смоука: fun_*_etl — DML)"
     scripts:
       - fn: cis_dmt_zup.fun_lu_zup_person_etl
         params: {source_system_key: "{person_code}"}
