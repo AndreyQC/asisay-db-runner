@@ -16,6 +16,7 @@ related: []
 
 | Квалификатор | Клон мастера | Примечание |
 |---|---|---|
+| @personal-tasks | `C:/repos/personal/personal-tasks` | онбординг миньона |
 | @lm_hrdo_2 | `C:/repos/reksoft/locomoko/lm_hrdo_2` | онбординг миньона |
 
 ## Резолв межрепо-ссылок
